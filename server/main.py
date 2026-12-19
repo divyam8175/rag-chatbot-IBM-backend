@@ -68,9 +68,9 @@ async def ask_question(question: str = Form(...)):
         from pinecone import Pinecone
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
         from langchain_core.documents import Document
-        from langchain.schema import BaseRetriever
-        from typing import List, Optional
-        from pydantic import Field
+        from langchain_core.callbacks import CallbackManagerForRetrieverRun
+        from langchain_core.retrievers import BaseRetriever
+        from typing import List
         from modules.llm import get_llm_chain
         from modules.query_handlers import query_chain
         import os
@@ -96,17 +96,17 @@ async def ask_question(question: str = Form(...)):
 
         # 5. Pydantic-compliant retriever subclass
         class SimpleRetriever(BaseRetriever):
-            tags: Optional[List[str]] = Field(default_factory=list)
-            metadata: Optional[dict] = Field(default_factory=dict)
+            documents: List[Document]
 
-            def __init__(self, documents: List[Document]):
-                super().__init__()
-                self._docs = documents
+            def _get_relevant_documents(
+                self,
+                query: str,
+                *,
+                run_manager: CallbackManagerForRetrieverRun
+            ) -> List[Document]:
+                return self.documents
 
-            def _get_relevant_documents(self, query: str) -> List[Document]:
-                return self._docs
-
-        retriever = SimpleRetriever(docs)
+        retriever = SimpleRetriever(documents=docs)
 
         # 6. LLM + RetrievalQA chain
         chain = get_llm_chain(retriever)
