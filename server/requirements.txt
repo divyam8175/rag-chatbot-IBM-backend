@@ -26,7 +26,7 @@ PyPDF  # backend for PyPDFLoader via langchain_community
 python-dotenv
 
 # Typing & Utilities
-pydantic
+pydantic>=2.7,<2.12
 requests
 
 # Logging (optional but recommended)
